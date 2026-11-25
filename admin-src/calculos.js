@@ -91,6 +91,8 @@ export function calcularJornada(marcas, c = CONFIG_DEFECTO) {
       else noTrab = -redondeo(falta - excesoViaje);
     }
   }
+  // Si a esta persona no se le cubre el viaje extra, igual compensa lo que faltó, pero no se paga.
+  if (c.sinViajeExtra) adicViaje = 0;
   const extra = extras * 60;
   const porProyecto = {};
   for (const x of tramos) porProyecto[x.proyectoNombre] = (porProyecto[x.proyectoNombre] || 0) + x.min;

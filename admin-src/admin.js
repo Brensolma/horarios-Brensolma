@@ -64,7 +64,7 @@ let listo = false;          // sesión de administración confirmada
 // Configuración de cálculo de cada persona (jornada y beneficio propios).
 const cfgDe = (uid) => {
   const e = empleados.find((x) => x.uid === uid) || {};
-  return { ...cfg, jornadaMin: e.jornadaMin || cfg.jornadaMin, beneficioMin: e.beneficioMin || 0 };
+  return { ...cfg, jornadaMin: e.jornadaMin || cfg.jornadaMin, beneficioMin: e.beneficioMin || 0, sinViajeExtra: e.viajeExtra === false };
 };
 const nombreDe = (uid, x) => empleados.find((e) => e.uid === uid)?.nombre || x?.nombre || uid;
 
@@ -455,6 +455,10 @@ function renderDatos() {
         el("label", {}, "Beneficio (minutos por día)", el("input", { type: "number", step: "5", min: "0", max: "120",
           value: e.beneficioMin || 0,
           onchange: (ev) => intentar(() => guardarEmpleado(e, { beneficioMin: Math.max(0, parseInt(ev.target.value, 10) || 0) })) })))),
+    el("div", { class: "campo" }, el("span", {}, "Viaje"),
+      check("Se le cubre el viaje extra (horas adicionales por viaje)", e.viajeExtra !== false,
+        (v) => intentar(() => guardarEmpleado(e, { viajeExtra: v }))),
+      el("p", { class: "nota" }, "Si no se le cubre, el viaje extra solo compensa las horas que le falten para completar la jornada.")),
     el("div", { class: "campo" }, el("span", {}, "Planillas"),
       el("select", { onchange: (ev) => guardarPlanillas({ mensual: ev.target.value }) },
         Object.entries(PLANILLAS).map(([k, t]) => el("option", { value: k, selected: p.mensual === k }, t))),
