@@ -374,7 +374,9 @@ $("#form-e-agregar").addEventListener("submit", (ev) => {
 });
 
 // Viáticos
-const esSemanal = (g) => g.tipo !== "nafta" && g.tipo !== "sube" && (g.planilla || "semanal") === "semanal" && (g.pago || "yo") === "yo";
+// Quien no tiene planilla semanal asignada rinde todo en su mensual (también el almuerzo).
+const tieneSemanal = (uid) => empleados.find((x) => x.uid === uid)?.planillas?.semanal !== false;
+const esSemanal = (g) => g.tipo !== "nafta" && g.tipo !== "sube" && (g.planilla || "semanal") === "semanal" && (g.pago || "yo") === "yo" && tieneSemanal(g.uid);
 function etiquetaPlanilla(g) {
   if ((g.pago || "yo") !== "yo") return `Factura para entregar (${g.pago === "corporativa" ? "corporativa" : "pagó Brensolma"})`;
   return esSemanal(g) ? "Semanal" : "Mensual";
