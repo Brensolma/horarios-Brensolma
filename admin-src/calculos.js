@@ -9,6 +9,7 @@ export const MARCAS = {
   salida_trabajo: { orden: 5, texto: "Salió del último lugar de trabajo" },
   llegada_casa: { orden: 6, texto: "Llegó a casa" },
   no_voy_casa: { orden: 6, texto: "No vuelve a casa" },
+  home_office: { orden: 3, texto: "Arrancó a trabajar desde casa" },
 };
 
 export const CONFIG_DEFECTO = {
@@ -57,10 +58,13 @@ export function calcularJornada(marcas, c = CONFIG_DEFECTO) {
   const avisos = [];
   const salCasa = primera("salida_casa"), llegTrab = primera("llegada_trabajo");
   const salTrab = ultima("salida_trabajo"), llegCasa = ultima("llegada_casa");
+  // Home office (empleados híbridos): arranca y termina en su casa, sin viajes.
+  const homeOffice = ms.some((m) => m.tipo === "home_office");
   const noSale = !salCasa && ms.some((m) => m.tipo === "no_salgo_casa");
-  const ida = salCasa && llegTrab ? minutos(salCasa.t, llegTrab.t) : noSale ? 0 : null;
+  const ida = salCasa && llegTrab ? minutos(salCasa.t, llegTrab.t) : noSale || homeOffice ? 0 : null;
   const noVuelve = !llegCasa && ms.some((m) => m.tipo === "no_voy_casa");
-  const vuelta = salTrab && llegCasa ? minutos(salTrab.t, llegCasa.t) : noVuelve ? 0 : null;
+  const vuelta = salTrab && llegCasa ? minutos(salTrab.t, llegCasa.t) : noVuelve || homeOffice ? 0 : null;
+  if (homeOffice) avisos.push("Home office");
   if (ida === null) avisos.push("Falta el viaje de ida completo");
   if (vuelta === null) avisos.push("Falta el viaje de vuelta completo");
   if (noVuelve) avisos.push("No volvió a casa: sin viaje de vuelta");
@@ -69,8 +73,9 @@ export function calcularJornada(marcas, c = CONFIG_DEFECTO) {
   const tramos = [];
   let abierto = null;
   for (const m of ms) {
-    if (m.tipo === "inicio" || m.tipo === "cambio") {
-      if (m.tipo === "inicio" && abierto) avisos.push("Hay un 'Arranco' sin 'Terminé'");
+    // "Hoy trabajo desde casa" es también el arranque de la jornada.
+    if (m.tipo === "inicio" || m.tipo === "cambio" || m.tipo === "home_office") {
+      if (m.tipo !== "cambio" && abierto) avisos.push("Hay un 'Arranco' sin 'Terminé'");
       if (abierto) tramos.push(tramo(abierto, m.t));
       abierto = m;
     } else if (m.tipo === "fin" && abierto) { tramos.push(tramo(abierto, m.t)); abierto = null; }
@@ -80,7 +85,8 @@ export function calcularJornada(marcas, c = CONFIG_DEFECTO) {
   const almuerzo = presencia >= (c.almuerzoDesdeMin ?? 360) ? (c.almuerzoMin ?? 60) : 0;
   const trabajo = presencia - almuerzo;
   // Horas extra, adicionales por viaje y no trabajadas, con las reglas de la agenda.
-  const excesoViaje = Math.max(0, viajeMin - c.viajeIncluidoMin);
+  // A los híbridos (no técnicos) el viaje no les suma ni compensa: solo cuentan horas trabajadas y extras.
+  const excesoViaje = c.hibrido ? 0 : Math.max(0, viajeMin - c.viajeIncluidoMin);
   const requerido = Math.max(0, c.jornadaMin - (c.beneficioMin || 0));
   let adicViaje = 0, extras = 0, noTrab = 0;
   if (tramos.length) {

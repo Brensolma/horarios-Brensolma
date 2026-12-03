@@ -64,7 +64,7 @@ let listo = false;          // sesión de administración confirmada
 // Configuración de cálculo de cada persona (jornada y beneficio propios).
 const cfgDe = (uid) => {
   const e = empleados.find((x) => x.uid === uid) || {};
-  return { ...cfg, jornadaMin: e.jornadaMin || cfg.jornadaMin, beneficioMin: e.beneficioMin || 0, sinViajeExtra: e.viajeExtra === false };
+  return { ...cfg, jornadaMin: e.jornadaMin || cfg.jornadaMin, beneficioMin: e.beneficioMin || 0, sinViajeExtra: e.viajeExtra === false, hibrido: e.hibrido === true };
 };
 const nombreDe = (uid, x) => empleados.find((e) => e.uid === uid)?.nombre || x?.nombre || uid;
 
@@ -163,16 +163,18 @@ function estadoHoy(uid) {
   const ms = marcasHoy.filter((m) => m.uid === uid).sort((a, b) => a.ts - b.ts);
   const u = ms[ms.length - 1];
   if (!u) return { texto: "Sin marcas hoy", clase: "", trabajando: false };
-  const trabajo = [...ms].reverse().find((m) => m.tipo === "inicio" || m.tipo === "cambio");
+  const trabajo = [...ms].reverse().find((m) => m.tipo === "inicio" || m.tipo === "cambio" || m.tipo === "home_office");
   switch (u.tipo) {
     case "salida_casa": return { texto: `Salió de casa ${hora(u.ts)}`, clase: "", trabajando: true };
     case "llegada_trabajo": return { texto: `Llegó${u.lugar ? " a " + u.lugar : ""} ${hora(u.ts)}`, clase: "", trabajando: true };
     case "inicio": case "cambio": return { texto: `Trabajando · ${u.proyectoNombre || "Depósito"}`, clase: "trab", trabajando: true };
-    case "fin": return { texto: `Terminó ${hora(u.ts)}${trabajo?.proyectoNombre ? " · " + trabajo.proyectoNombre : ""}`, clase: "", trabajando: true };
+    case "fin": if (ms.some((m) => m.tipo === "home_office")) return { texto: `Terminó ${hora(u.ts)} (home office)`, clase: "", trabajando: false };
+      return { texto: `Terminó ${hora(u.ts)}${trabajo?.proyectoNombre ? " · " + trabajo.proyectoNombre : ""}`, clase: "", trabajando: true };
     case "salida_trabajo": return { texto: "Volviendo a casa", clase: "", trabajando: true };
     case "llegada_casa": return { texto: `Llegó a casa ${hora(u.ts)}`, clase: "", trabajando: false };
     case "no_salgo_casa": return { texto: "No sale de casa", clase: "", trabajando: true };
     case "no_voy_casa": return { texto: "No vuelve a casa", clase: "", trabajando: false };
+    case "home_office": return { texto: `Home office · ${u.proyectoNombre || "Depósito"}`, clase: "trab", trabajando: true };
     default: return { texto: MARCAS[u.tipo]?.texto || u.tipo, clase: "", trabajando: true };
   }
 }
@@ -361,7 +363,7 @@ $("#form-e-agregar").addEventListener("submit", (ev) => {
     const [a, mo, d] = f.split("-").map(Number), [hh, mm] = h.split(":").map(Number);
     const marca = { uid: e.uid, nombre: e.nombre, tipo, fecha: f, ts: Timestamp.fromDate(new Date(a, mo - 1, d, hh, mm)),
       manual: true, motivo, cargadaPor: auth.currentUser.uid };
-    if (tipo === "inicio" || tipo === "cambio") {
+    if (tipo === "inicio" || tipo === "cambio" || tipo === "home_office") {
       const p = proyectos.find((x) => x.id === $("#a-proyecto").value);
       if (!p) throw new Error("Elegí el proyecto.");
       marca.proyectoId = p.id; marca.proyectoNombre = p.cliente ? `${p.nombre} · ${p.cliente}` : p.nombre;
@@ -461,6 +463,9 @@ function renderDatos() {
       check("Se le cubre el viaje extra (horas adicionales por viaje)", e.viajeExtra !== false,
         (v) => intentar(() => guardarEmpleado(e, { viajeExtra: v }))),
       el("p", { class: "nota" }, "Si no se le cubre, el viaje extra solo compensa las horas que le falten para completar la jornada.")),
+    el("div", { class: "campo" }, el("span", {}, "Modalidad"),
+      check("Home office híbrido (no técnico)", e.hibrido === true, (v) => intentar(() => guardarEmpleado(e, { hibrido: v }))),
+      el("p", { class: "nota" }, "Cada día elige en la app si va a la oficina o trabaja desde casa. En casa marca solo cuando arranca y cuando termina, desde su casa. El viaje no suma horas adicionales ni compensa.")),
     el("div", { class: "campo" }, el("span", {}, "Planillas"),
       el("select", { onchange: (ev) => guardarPlanillas({ mensual: ev.target.value }) },
         Object.entries(PLANILLAS).map(([k, t]) => el("option", { value: k, selected: p.mensual === k }, t))),
