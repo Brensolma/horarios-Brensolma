@@ -218,3 +218,7 @@ main{padding:18px 16px}
 .app dialog::backdrop{background:#0008;backdrop-filter:blur(2px)}
 .app dialog h2{margin:0 0 14px}
 @keyframes burbuja{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+/* Sin el borde de foco que pone el navegador al abrir una pregunta */
+.app dialog button:focus,.app dialog .opcion:focus,.app dialog a:focus{outline:none}
+.app dialog .opcion:focus-visible{outline:none}
+.app dialog button,.app dialog .opcion{-webkit-tap-highlight-color:transparent}
