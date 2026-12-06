@@ -207,3 +207,14 @@ main{padding:18px 16px}
 @media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .tipo-estacionamiento .v-chip,:root:not([data-tema=claro]) .tipo-otro .v-chip,:root:not([data-tema=claro]) .tipo-nafta .v-chip{background:#2a2f27;color:var(--texto)}}
 .v-dia{text-transform:none}
 .v-total-dia{color:var(--suave)}.v-total-dia b{color:var(--texto)}
+
+.v-acciones{flex-wrap:wrap}
+.v-acciones a,.v-acciones button{white-space:nowrap}
+.v-acciones{gap:5px}
+.v-acciones a,.v-acciones button{padding:5px 9px;gap:4px}
+/* Preguntas como burbuja en el medio de la pantalla */
+.app dialog{margin:auto;width:min(calc(100vw - 32px),420px);max-height:min(78vh,620px);border-radius:24px;padding:22px 20px 14px;animation:burbuja .22s cubic-bezier(.2,.9,.3,1.15)}
+.app dialog::before{display:none}
+.app dialog::backdrop{background:#0008;backdrop-filter:blur(2px)}
+.app dialog h2{margin:0 0 14px}
+@keyframes burbuja{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}

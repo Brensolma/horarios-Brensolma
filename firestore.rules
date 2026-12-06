@@ -54,9 +54,12 @@ service cloud.firestore {
         && request.resource.data.fecha is string && request.resource.data.lunes is string
         && !('foto' in request.resource.data) && !('fotoUrl' in request.resource.data);
       // La foto la agrega el servidor (con la sesión del empleado) después de subirla a Dropbox.
+      // El empleado puede corregir monto, descripción y proyecto de sus propios gastos.
       allow update: if esAdmin()
         || (logueado() && resource.data.uid == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foto', 'fotoUrl']));
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['foto', 'fotoUrl', 'monto', 'total', 'desc', 'proyecto', 'editadoMs'])
+            && request.resource.data.monto is number && request.resource.data.total is number);
       allow delete: if esAdmin() || (logueado() && resource.data.uid == request.auth.uid);
     }
 
@@ -75,10 +78,10 @@ service cloud.firestore {
             && request.resource.data.uid == request.auth.uid
             && request.resource.data.ts == request.time          // la hora la pone el servidor
             && request.resource.data.tipo in ['salida_casa', 'no_salgo_casa', 'llegada_trabajo', 'inicio', 'cambio', 'fin',
-                                               'salida_trabajo', 'llegada_casa', 'no_voy_casa']
+                                               'salida_trabajo', 'llegada_casa', 'no_voy_casa', 'home_office']
             && request.resource.data.lat is number && request.resource.data.lng is number
             && !('manual' in request.resource.data)
-            && (!(request.resource.data.tipo in ['salida_casa', 'llegada_casa'])
+            && (!(request.resource.data.tipo in ['salida_casa', 'llegada_casa', 'home_office'])
                 || enCasa(request.resource.data)));
       allow update: if false;          // nadie modifica una marca: se borra y se carga de nuevo
       allow delete: if esAdmin();
