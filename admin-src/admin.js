@@ -92,7 +92,7 @@ onAuthStateChanged(auth, async (u) => {
 });
 
 // ---------------------------------------------------------------- navegación (#/…)
-const VISTAS = ["login", "empleados", "empleado", "proyectos", "direcciones", "reporte", "viaticos", "config"];
+const VISTAS = ["login", "empleados", "empleado", "horarios", "proyectos", "direcciones", "reporte", "viaticos", "config"];
 function mostrar(v) {
   for (const n of VISTAS) $(`#v-${n}`).hidden = n !== v;
   window.scrollTo(0, 0);
@@ -102,8 +102,9 @@ function ruta() {
   cerrarMenu();
   const [, seccion, id] = (location.hash || "#/").split("/");
   if (seccion === "empleado" && id) return abrirEmpleado(decodeURIComponent(id));
-  if (["proyectos", "direcciones", "reporte", "viaticos", "config"].includes(seccion)) {
+  if (["horarios", "proyectos", "direcciones", "reporte", "viaticos", "config"].includes(seccion)) {
     if (seccion === "direcciones") renderCasas();
+    if (seccion === "horarios") intentar(verHorarios);
     return mostrar(seccion);
   }
   renderLista();
@@ -727,6 +728,7 @@ function prepararFormularios() {
   const hoy = fechaIso(), d = new Date();
   $("#desde").value = fechaIso(new Date(d.getFullYear(), d.getMonth(), 1)); $("#hasta").value = hoy;
   $("#v-fecha").value = hoy;
+  $("#h-fecha").value = hoy;
   const ant = new Date(d.getFullYear(), d.getMonth() - 1, 1);
   $("#m-mes").value = fechaIso(ant).slice(0, 7);
   for (const k of CAMPOS) $(`#c-${k}`).value = cfg[k];
@@ -734,3 +736,68 @@ function prepararFormularios() {
   $("#a-tipo").replaceChildren(...Object.entries(MARCAS).map(([k, m]) => el("option", { value: k }, m.texto)));
   mensualesDe($("#m-mes").value);
 }
+
+// ---------------------------------------------------------------- horarios del día (todos)
+let hMarcas = [], hFecha = "";
+const hElegidos = new Set();        // vacío = todos
+const minDe = (ms) => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); };
+const minTxt = (v) => { if (!v) return null; const [h, m] = v.split(":").map(Number); return h * 60 + m; };
+async function verHorarios() {
+  const f = $("#h-fecha").value || fechaIso();
+  if (f !== hFecha || f === fechaIso()) {
+    hMarcas = (await marcasDeTodos(f, f)).sort((a, b) => a.ts - b.ts);
+    hFecha = f;
+  }
+  renderHorarios();
+}
+function renderHorarios() {
+  const q = normal($("#h-buscar").value), desde = minTxt($("#h-desde").value), hasta = minTxt($("#h-hasta").value);
+  const conMarcas = new Set(hMarcas.map((m) => m.uid));
+  // Chips de empleados: primero los que marcaron ese día.
+  const lista = empleados.filter((e) => e.estado === "activo" || conMarcas.has(e.uid))
+    .sort((a, b) => (conMarcas.has(b.uid) - conMarcas.has(a.uid)) || (a.nombre || "").localeCompare(b.nombre || ""));
+  const chip = (texto, activo, onclick, extra = "") =>
+    el("button", { type: "button", class: `filtro ${extra}`, "aria-pressed": String(activo), onclick }, texto);
+  $("#h-empleados").replaceChildren(
+    chip("Todos", hElegidos.size === 0, () => { hElegidos.clear(); renderHorarios(); }),
+    ...lista.filter((e) => !q || normal(e.nombre || "").includes(q)).map((e) =>
+      chip(conMarcas.has(e.uid) ? e.nombre : `${e.nombre} · sin marcas`, hElegidos.has(e.uid), () => {
+        hElegidos.has(e.uid) ? hElegidos.delete(e.uid) : hElegidos.add(e.uid); renderHorarios();
+      })));
+  const ms = hMarcas.filter((m) => (!hElegidos.size || hElegidos.has(m.uid))
+    && (desde === null || minDe(m.ts) >= desde) && (hasta === null || minDe(m.ts) <= hasta));
+  // Resumen por persona (con todas sus marcas del día, no solo las del rango horario).
+  const uids = [...new Set(hMarcas.map((m) => m.uid))].filter((u) => !hElegidos.size || hElegidos.has(u))
+    .sort((a, b) => nombreDe(a).localeCompare(nombreDe(b)));
+  $("#h-resumen").replaceChildren(...uids.map((u) => {
+    const suyas = hMarcas.filter((m) => m.uid === u), j = calcularJornada(suyas, cfgDe(u));
+    const trabajo = suyas.filter((m) => ["inicio", "cambio", "home_office"].includes(m.tipo));
+    const ini = trabajo[0]?.ts, ult = suyas[suyas.length - 1];
+    const finM = [...suyas].reverse().find((m) => m.tipo === "fin");
+    const abierta = trabajo.length > 0 && (!finM || trabajo[trabajo.length - 1].ts > finM.ts);
+    // Si sigue trabajando hoy, suma lo que va desde el último "Arranco" o cambio hasta ahora.
+    const enCurso = abierta && hFecha === fechaIso() ? Math.max(0, Math.round((Date.now() - trabajo[trabajo.length - 1].ts) / 60000)) : 0;
+    const fin = finM?.ts;
+    return el("a", { class: "h-card", href: `#/empleado/${encodeURIComponent(u)}`, style: "text-decoration:none;color:inherit" },
+      el("b", {}, nombreDe(u, ult)),
+      el("small", {}, ini ? `Arrancó ${hora(ini)}${abierta ? " · trabajando" : fin ? ` · terminó ${hora(fin)}` : ""}` : "Todavía no arrancó a trabajar"),
+      j.presenciaMin + enCurso ? el("small", {}, `${abierta ? "Lleva" : "Trabajó"} ${hhmm(j.presenciaMin + enCurso)} h${!abierta && j.almuerzoMin ? ` (${hhmm(j.trabajoMin)} h sin almuerzo)` : ""}`) : null,
+      el("span", { class: `estado ${abierta ? "trab" : ""}` }, `Última: ${MARCAS[ult.tipo]?.texto || ult.tipo} ${hora(ult.ts)}`));
+  }));
+  const filtrado = desde !== null || hasta !== null ? ` de ${$("#h-desde").value || "00:00"} a ${$("#h-hasta").value || "23:59"}` : "";
+  $("#h-titulo").textContent = `Movimientos del ${ddmm(hFecha)}${filtrado} (${ms.length})`;
+  $("#h-tabla").replaceChildren(...(ms.length ? ms.map((m) => el("tr", {},
+    el("td", { class: "h-hora" }, hora(m.ts)),
+    el("td", {}, el("a", { href: `#/empleado/${encodeURIComponent(m.uid)}` }, nombreDe(m.uid, m))),
+    el("td", {}, MARCAS[m.tipo]?.texto || m.tipo,
+      m.proyectoNombre ? el("small", {}, ` · ${m.proyectoNombre}`) : null, m.lugar ? el("small", {}, ` · ${m.lugar}`) : null,
+      typeof m.km === "number" ? el("small", {}, ` · ${m.km.toLocaleString("es-AR")} km`) : null,
+      m.manual ? el("div", { class: "alerta" }, `Cargada a mano: ${m.motivo || ""}`) : null),
+    el("td", {}, m.lat ? el("a", { href: mapa(m.lat, m.lng), target: "_blank" }, `mapa (±${m.acc ?? "?"} m)`) : "—")))
+    : [el("tr", {}, el("td", { colspan: "4" }, hMarcas.length ? "No hay movimientos con esos filtros." : "Nadie marcó nada ese día."))]));
+}
+$("#form-horarios").addEventListener("submit", (ev) => { ev.preventDefault(); intentar(verHorarios); });
+$("#h-fecha").addEventListener("change", () => intentar(verHorarios));
+for (const id of ["#h-desde", "#h-hasta"]) $(id).addEventListener("input", renderHorarios);
+$("#h-buscar").addEventListener("input", renderHorarios);
+$("#h-limpiar").addEventListener("click", () => { $("#h-desde").value = ""; $("#h-hasta").value = ""; renderHorarios(); });

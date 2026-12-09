@@ -111,3 +111,14 @@ dialog h2{margin-top:0}
 #e-totales div{background:var(--carta);border:1px solid var(--borde)}
 .campo .fila{margin:0;align-items:center}
 .campo .fila label{display:block;color:var(--suave);font-size:13px;margin:0}
+
+/* Horarios del día (todos) */
+.ir-horarios{display:inline-flex;align-items:center;margin:4px 0 14px;text-decoration:none;color:var(--texto)}
+.chips-emp{margin:4px 0 16px}
+.chips-emp .filtro{padding:7px 12px;font-size:13.5px}
+.h-resumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.h-card{background:var(--carta);border:1px solid var(--borde);border-radius:12px;padding:12px 14px}
+.h-card b{display:block;font-weight:600}
+.h-card small{display:block;color:var(--suave);font-size:13px;margin-top:2px}
+.h-card .estado{display:inline-block;margin-top:8px}
+.tabla td.h-hora{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}

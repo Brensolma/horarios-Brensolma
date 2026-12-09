@@ -16,6 +16,7 @@
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h14M4 11h14M4 16h14"/></svg>
   </button>
   <nav id="menu" class="menu" hidden>
+    <a href="#/horarios"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="11" r="7"/><path d="M10 7.5V11l2.5 1.5M8 2h4"/></svg><div>Horarios del día<small>Movimientos de todos, con filtros</small></div></a>
     <a href="#/proyectos"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6h5l2 2h7v9H3z"/></svg><div>Proyectos<small>Agregar, importar Excel, direcciones</small></div></a>
     <a href="#/direcciones"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"/><circle cx="10" cy="8" r="2"/></svg><div>Direcciones<small>Casas de los empleados y Brensolma</small></div></a>
     <a href="#/reporte"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 17V9M8 17V4M13 17v-6M18 17V7"/></svg><div>Reporte general<small>Horas por proyecto y por persona</small></div></a>
@@ -53,6 +54,7 @@
         <button type="button" class="filtro" data-filtro="pendientes" aria-pressed="false">Pendientes</button>
       </div>
     </div>
+    <a class="btn ir-horarios" href="#/horarios">Ver los movimientos del día de todos</a>
     <div id="lista-emp"></div>
   </section>
 
@@ -166,6 +168,28 @@
     <p class="nota">Solo administración puede cargar o cambiar la casa de cada uno.</p>
     <div class="scroll"><table class="tabla"><thead><tr><th>Empleado</th><th>Casa</th><th></th></tr></thead>
       <tbody id="tabla-casas"></tbody></table></div>
+  </section>
+
+  <!-- Menú: horarios del día (todos) -->
+  <section id="v-horarios" class="vista" hidden>
+    <a class="volver" href="#/">‹ Empleados</a>
+    <h1>Horarios del día</h1>
+    <p class="sub">Todos los movimientos del día. Filtrá por horario y por empleado.</p>
+    <form id="form-horarios" class="fila">
+      <label>Día<input id="h-fecha" type="date" required></label>
+      <label>Desde<input id="h-desde" type="time"></label>
+      <label>Hasta<input id="h-hasta" type="time"></label>
+      <button class="btn prim" type="submit">Ver</button>
+      <button class="btn" type="button" id="h-limpiar">Todo el día</button>
+    </form>
+    <div class="barra">
+      <input id="h-buscar" class="buscar" type="search" placeholder="Buscar empleado">
+    </div>
+    <div id="h-empleados" class="filtros chips-emp" role="group" aria-label="Empleados"></div>
+    <div id="h-resumen" class="h-resumen"></div>
+    <h2 id="h-titulo">Movimientos</h2>
+    <div class="scroll"><table class="tabla"><thead><tr><th>Hora</th><th>Empleado</th><th>Marca</th><th>Ubicación</th></tr></thead>
+      <tbody id="h-tabla"></tbody></table></div>
   </section>
 
   <!-- Menú: reporte general -->
