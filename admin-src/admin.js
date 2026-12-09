@@ -385,7 +385,7 @@ $("#form-e-agregar").addEventListener("submit", (ev) => {
 const tieneSemanal = (uid) => empleados.find((x) => x.uid === uid)?.planillas?.semanal !== false;
 const esSemanal = (g) => g.tipo !== "nafta" && g.tipo !== "sube" && (g.planilla || "semanal") === "semanal" && (g.pago || "yo") === "yo" && tieneSemanal(g.uid);
 function etiquetaPlanilla(g) {
-  if ((g.pago || "yo") !== "yo") return `Factura para entregar (${g.pago === "corporativa" ? "corporativa" : "pagó Brensolma"})`;
+  if ((g.pago || "yo") !== "yo") return `Factura para entregar (${{ corporativa: "corporativa", brensolma: "pagó Brensolma", sin_reintegro: "pagó el empleado, sin reintegro" }[g.pago] || g.pago})`;
   return esSemanal(g) ? "Semanal" : "Mensual";
 }
 const comprobante = (g) => g.fotoUrl ? el("a", { href: g.fotoUrl, target: "_blank" }, "Ver") : el("span", { class: "alerta" }, g.tipo === "sube" ? "PDF del mes" : "sin foto");
