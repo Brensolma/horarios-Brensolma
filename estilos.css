@@ -229,3 +229,13 @@ main{padding:18px 16px}
 .ver-clave{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--suave);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ver-clave:hover{color:var(--texto)}
 .ver-clave svg[hidden]{display:none}
+
+/* "Otro (escribilo)" arriba de la lista, con el botón Listo siempre a la vista */
+#dialogo-libre{display:flex;gap:8px;align-items:stretch;margin:0 0 12px}
+#dialogo-libre input{flex:1;min-width:0;margin:0}
+#dialogo-libre #dialogo-ok{flex:none;width:auto;min-height:0;margin:0;padding:0 18px;font-size:16px;border-radius:12px}
+/* La lista larga se desplaza adentro de la burbuja: título, "Otro" y Cancelar quedan siempre a la vista */
+#dialogo{overflow:hidden}
+#dialogo form{display:flex;flex-direction:column;max-height:calc(min(78vh,620px) - 36px)}
+#dialogo .opciones{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding:2px}
+#dialogo-cancelar{flex:none;margin-top:4px}
