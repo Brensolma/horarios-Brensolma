@@ -770,35 +770,40 @@ function renderHorarios() {
       })));
   const ms = hMarcas.filter((m) => (!hElegidos.size || hElegidos.has(m.uid))
     && (desde === null || minDe(m.ts) >= desde) && (hasta === null || minDe(m.ts) <= hasta));
-  // Resumen por persona (con todas sus marcas del día, no solo las del rango horario).
-  const uids = [...new Set(hMarcas.map((m) => m.uid))].filter((u) => !hElegidos.size || hElegidos.has(u))
-    .sort((a, b) => nombreDe(a).localeCompare(nombreDe(b)));
-  $("#h-resumen").replaceChildren(...uids.map((u) => {
+  // Un bloque por empleado, uno abajo del otro: arriba su resumen del día y abajo sus movimientos.
+  const uids = [...new Set(ms.map((m) => m.uid))].sort((a, b) => nombreDe(a).localeCompare(nombreDe(b)));
+  const filtrado = desde !== null || hasta !== null ? ` de ${$("#h-desde").value || "00:00"} a ${$("#h-hasta").value || "23:59"}` : "";
+  $("#h-titulo").textContent = `Movimientos del ${ddmm(hFecha)}${filtrado} · ${uids.length} ${uids.length === 1 ? "persona" : "personas"}, ${ms.length} ${ms.length === 1 ? "marca" : "marcas"}`;
+  $("#h-resumen").replaceChildren(...(uids.length ? uids.map((u) => {
     const suyas = hMarcas.filter((m) => m.uid === u), j = calcularJornada(suyas, cfgDe(u));
     const trabajo = suyas.filter((m) => ["inicio", "cambio", "home_office"].includes(m.tipo));
-    const ini = trabajo[0]?.ts, ult = suyas[suyas.length - 1];
+    const ini = trabajo[0]?.ts;
     const finM = [...suyas].reverse().find((m) => m.tipo === "fin");
     const abierta = trabajo.length > 0 && (!finM || trabajo[trabajo.length - 1].ts > finM.ts);
     // Si sigue trabajando hoy, suma lo que va desde el último "Arranco" o cambio hasta ahora.
     const enCurso = abierta && hFecha === fechaIso() ? Math.max(0, Math.round((Date.now() - trabajo[trabajo.length - 1].ts) / 60000)) : 0;
-    const fin = finM?.ts;
-    return el("a", { class: "h-card", href: `#/empleado/${encodeURIComponent(u)}`, style: "text-decoration:none;color:inherit" },
-      el("b", {}, nombreDe(u, ult)),
-      el("small", {}, ini ? `Arrancó ${hora(ini)}${abierta ? " · trabajando" : fin ? ` · terminó ${hora(fin)}` : ""}` : "Todavía no arrancó a trabajar"),
-      j.presenciaMin + enCurso ? el("small", {}, `${abierta ? "Lleva" : "Trabajó"} ${hhmm(j.presenciaMin + enCurso)} h${!abierta && j.almuerzoMin ? ` (${hhmm(j.trabajoMin)} h sin almuerzo)` : ""}`) : null,
-      el("span", { class: `estado ${abierta ? "trab" : ""}` }, `Última: ${MARCAS[ult.tipo]?.texto || ult.tipo} ${hora(ult.ts)}`));
-  }));
-  const filtrado = desde !== null || hasta !== null ? ` de ${$("#h-desde").value || "00:00"} a ${$("#h-hasta").value || "23:59"}` : "";
-  $("#h-titulo").textContent = `Movimientos del ${ddmm(hFecha)}${filtrado} (${ms.length})`;
-  $("#h-tabla").replaceChildren(...(ms.length ? ms.map((m) => el("tr", {},
-    el("td", { class: "h-hora" }, hora(m.ts)),
-    el("td", {}, el("a", { href: `#/empleado/${encodeURIComponent(m.uid)}` }, nombreDe(m.uid, m))),
-    el("td", {}, MARCAS[m.tipo]?.texto || m.tipo,
-      m.proyectoNombre ? el("small", {}, ` · ${m.proyectoNombre}`) : null, m.lugar ? el("small", {}, ` · ${m.lugar}`) : null,
-      typeof m.km === "number" ? el("small", {}, ` · ${m.km.toLocaleString("es-AR")} km`) : null,
-      m.manual ? el("div", { class: "alerta" }, `Cargada a mano: ${m.motivo || ""}`) : null),
-    el("td", {}, m.lat ? el("a", { href: mapa(m.lat, m.lng), target: "_blank" }, `mapa (±${m.acc ?? "?"} m)`) : "—")))
-    : [el("tr", {}, el("td", { colspan: "4" }, hMarcas.length ? "No hay movimientos con esos filtros." : "Nadie marcó nada ese día."))]));
+    const tot = j.presenciaMin + enCurso;
+    const datos = [
+      ini ? `Arrancó ${hora(ini)}` : "Todavía no arrancó a trabajar",
+      abierta ? "trabajando" : finM ? `terminó ${hora(finM.ts)}` : null,
+      tot ? `${abierta ? "lleva" : "trabajó"} ${hhmm(tot)} h${!abierta && j.almuerzoMin ? ` (${hhmm(j.trabajoMin)} h sin almuerzo)` : ""}` : null,
+    ].filter(Boolean).join(" · ");
+    const suyasFiltradas = ms.filter((m) => m.uid === u);
+    return el("article", { class: "h-emp" },
+      el("header", {},
+        el("div", { class: "av" }, iniciales(nombreDe(u, suyas[0]))),
+        el("div", { class: "h-emp-info" },
+          el("a", { href: `#/empleado/${encodeURIComponent(u)}` }, nombreDe(u, suyas[0])),
+          el("small", {}, datos)),
+        el("span", { class: `estado ${abierta ? "trab" : ""}` }, abierta ? "Trabajando" : finM ? "Terminó" : "En camino")),
+      el("ol", { class: "h-lista" }, suyasFiltradas.map((m) => el("li", {},
+        el("span", { class: "h-hora" }, hora(m.ts)),
+        el("span", { class: "h-marca" }, MARCAS[m.tipo]?.texto || m.tipo,
+          m.proyectoNombre ? el("small", {}, ` · ${m.proyectoNombre}`) : null, m.lugar ? el("small", {}, ` · ${m.lugar}`) : null,
+          typeof m.km === "number" ? el("small", {}, ` · ${m.km.toLocaleString("es-AR")} km`) : null,
+          m.manual ? el("div", { class: "alerta" }, `Cargada a mano: ${m.motivo || ""}`) : null),
+        m.lat ? el("a", { class: "h-mapa", href: mapa(m.lat, m.lng), target: "_blank" }, "mapa") : el("span", { class: "h-mapa" }, "—")))));
+  }) : [el("p", { class: "nota" }, hMarcas.length ? "No hay movimientos con esos filtros." : "Nadie marcó nada ese día.")]));
 }
 $("#form-horarios").addEventListener("submit", (ev) => { ev.preventDefault(); intentar(verHorarios); });
 $("#h-fecha").addEventListener("change", () => intentar(verHorarios));
