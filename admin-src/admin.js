@@ -203,6 +203,10 @@ function renderLista() {
   const inactivos = empleados.filter((e) => e.estado !== "activo" && e.estado !== "pendiente" && coincide(e));
   const nPend = empleados.filter((e) => e.estado === "pendiente").length;
   $('[data-filtro="pendientes"]').textContent = nPend ? `Pendientes (${nPend})` : "Pendientes";
+  const nTrab = empleados.filter((e) => e.estado === "activo" && estadoHoy(e.uid).trabajando).length;
+  $("#ir-detalle").textContent = marcasHoy.length
+    ? `Hoy: ${marcasHoy.length} ${marcasHoy.length === 1 ? "marca" : "marcas"} · ${nTrab} ${nTrab === 1 ? "persona trabajando" : "personas trabajando"}`
+    : "Todavía nadie marcó hoy. Filtrá por horario y por empleado.";
   const grupo = (titulo, lista) => lista.length ? [el("div", { class: "grupo" }, `${titulo} · ${lista.length}`), el("div", { class: "grilla" }, lista.map(tarjeta))] : [];
   const partes = [];
   if (filtro !== "trabajando") partes.push(...grupo("Pendientes de aprobar", pendientes));

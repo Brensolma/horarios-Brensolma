@@ -113,7 +113,15 @@ dialog h2{margin-top:0}
 .campo .fila label{display:block;color:var(--suave);font-size:13px;margin:0}
 
 /* Horarios del día (todos) */
-.ir-horarios{display:inline-flex;align-items:center;margin:4px 0 14px;text-decoration:none;color:var(--texto)}
+.ir-horarios{display:flex;align-items:center;gap:14px;margin:18px 0 26px;padding:14px 18px;border-radius:16px;border:1px solid var(--borde);
+  background:linear-gradient(120deg,var(--verde-suave) 0%,var(--carta) 70%);color:var(--texto);text-decoration:none;transition:border-color .15s,transform .15s}
+.ir-horarios:hover{border-color:var(--verde-marca);transform:translateY(-1px)}
+.ir-ico{width:44px;height:44px;border-radius:12px;background:var(--verde);color:#fff;display:grid;place-items:center;flex:none}
+.ir-txt{flex:1;min-width:0}
+.ir-txt b{display:block;font-size:16px;font-weight:600}
+.ir-txt small{display:block;color:var(--suave);font-size:13.5px;margin-top:2px}
+.ir-flecha{color:var(--suave);flex:none}
+.ir-horarios:hover .ir-flecha{color:var(--verde)}
 .chips-emp{margin:4px 0 16px}
 .chips-emp .filtro{padding:7px 12px;font-size:13.5px}
 .h-resumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:8px}
