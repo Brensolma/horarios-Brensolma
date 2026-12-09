@@ -122,3 +122,10 @@ dialog h2{margin-top:0}
 .h-card small{display:block;color:var(--suave);font-size:13px;margin-top:2px}
 .h-card .estado{display:inline-block;margin-top:8px}
 .tabla td.h-hora{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+
+/* Contraseña con ojito para verla */
+.clave{position:relative;display:block;margin-top:4px}
+.clave input{margin-top:0;padding-right:48px}
+.ver-clave{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--suave);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ver-clave:hover{color:var(--texto)}
+.ver-clave svg[hidden]{display:none}
