@@ -239,3 +239,30 @@ main{padding:18px 16px}
 #dialogo form{display:flex;flex-direction:column;max-height:calc(min(78vh,620px) - 36px)}
 #dialogo .opciones{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding:2px}
 #dialogo-cancelar{flex:none;margin-top:4px}
+
+/* SUBE: un botón y, al tocarlo, las 3 formas de cargar */
+.v-sube-btn{margin-bottom:18px}
+.sube-op{display:grid;gap:10px;margin:4px 0 8px}
+.sube-op>label,.sube-op>button{display:flex;align-items:center;gap:14px;text-align:left;margin:0;padding:14px;border:1px solid var(--borde);border-radius:14px;background:var(--fondo);color:var(--texto);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sube-op .ico{width:42px;height:42px;border-radius:12px;background:var(--verde-suave);color:var(--acento);display:grid;place-items:center;flex:none}
+.sube-op b{display:block;font-size:16px;font-weight:600}
+.sube-op small{display:block;color:var(--suave);font-size:13px;margin-top:2px}
+.sube-op>*:active{background:var(--verde-suave)}
+#dlg-sube .nota{margin:0 0 12px}
+/* Elegir qué días de SUBE cargar */
+.dias-lista{display:grid;gap:8px;margin:0 0 10px;max-height:46vh;overflow:auto;padding:2px}
+.dia-sube{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:11px 12px;margin:0;border:1px solid var(--borde);border-radius:12px;background:var(--fondo);color:var(--texto);font-size:15px;cursor:pointer}
+.dia-sube input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--verde)}
+.dia-sube b{font-weight:600}
+.dia-sube small{display:block;color:var(--suave);font-size:12.5px;margin-top:2px}
+.dia-sube .monto{font-weight:600;font-variant-numeric:tabular-nums}
+.dia-sube:has(input:not(:checked)){opacity:.55}
+.dias-pie{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px;font-size:15px}
+.dias-pie button{background:none;border:0;color:var(--acento);text-decoration:underline;font:inherit;font-size:14px;padding:4px 0}
+#dlg-dias form{display:flex;flex-direction:column;max-height:calc(min(78vh,620px) - 36px)}
+#dlg-dias .dias-lista{flex:1 1 auto;min-height:0;max-height:none}
+#dlg-dias .nota{font-size:13.5px;line-height:1.4}
+#dlg-dias .marcar{flex:none;min-height:58px;margin-bottom:4px}
+#dlg-dias .link{flex:none}
+#dlg-dias{overflow:hidden}
+#dlg-dias .nota{margin:0 0 10px}

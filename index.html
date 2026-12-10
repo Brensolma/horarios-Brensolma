@@ -85,8 +85,7 @@
         <input id="v-galeria" type="file" accept="image/*" hidden></label>
       <button id="v-sin-foto" type="button" class="v-accion"><span class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span>Sin foto</button>
     </div>
-    <button id="v-sube" type="button" class="marcar secundario" hidden><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 14h4M3 10h18"/></svg></span><span>Subir PDF de la SUBE del mes</span></button>
-    <input id="v-sube-pdf" type="file" accept="application/pdf,.pdf" hidden>
+    <button id="v-sube" type="button" class="marcar secundario v-sube-btn" hidden><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 14h4M3 10h18"/></svg></span><span>SUBE</span></button>
     <ol id="v-lista" class="v-lista"></ol>
     <button id="v-planilla" type="button" class="marcar secundario">Descargar planilla de la semana</button>
     <div id="v-mensual" hidden>
@@ -148,6 +147,20 @@
   </form>
 </dialog>
 
+<dialog id="dlg-sube">
+  <form method="dialog">
+    <h2>¿Cómo cargás la SUBE?</h2>
+    <p class="nota">Solo cuentan los viajes entre "Salí de casa" y "Llegué a casa".</p>
+    <div class="sube-op">
+      <label><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span><b>PDF de Mi SUBE</b><small>Del mes entero o de algunos días</small></span>
+        <input id="v-sube-pdf" type="file" accept="application/pdf,.pdf" hidden></label>
+      <label><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4M9 7h6M9 10.5h6M9 14h3"/></svg></span><span><b>Capturas de Mercado Pago</b><small>De los movimientos filtrados por transporte</small></span>
+        <input id="v-sube-mp" type="file" accept="image/*" multiple hidden></label>
+      <button id="v-sube-mano" type="button"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><span><b>Un viaje a mano</b><small>Si pagaste con tarjeta u otro medio</small></span></button>
+    </div>
+    <button id="sube-cancelar" type="button" class="link">Cancelar</button>
+  </form>
+</dialog>
 <dialog id="dialogo">
   <form method="dialog">
     <h2 id="dialogo-titulo"></h2>
