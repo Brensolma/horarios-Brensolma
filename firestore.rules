@@ -83,7 +83,14 @@ service cloud.firestore {
             && !('manual' in request.resource.data)
             && (!(request.resource.data.tipo in ['salida_casa', 'llegada_casa', 'home_office'])
                 || enCasa(request.resource.data)));
-      allow update: if false;          // nadie modifica una marca: se borra y se carga de nuevo
+      // El empleado completa su propia marca recién hecha con el detalle que se pide
+      // después de tocar el botón (proyecto, lugar, odómetro). La hora y la ubicación no se tocan,
+      // y solo hasta 30 min después de la marca.
+      allow update: if esAdmin()
+        || (logueado() && resource.data.uid == request.auth.uid
+            && request.time < resource.data.ts + duration.value(30, 'm')
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['proyectoId', 'proyectoNombre', 'lugar', 'km', 'patente', 'sinAuto', 'foto', 'fotoUrl']));
       allow delete: if esAdmin();
     }
   }
