@@ -572,8 +572,11 @@ $("#form-brensolma").addEventListener("submit", (ev) => {
 async function cargarProyectos() {
   proyectos = (await getDocs(collection(db, "proyectos"))).docs.map((d) => ({ id: d.id, ...d.data() }))
     .sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
-  $("#tabla-proyectos").replaceChildren(...proyectos.map((p) => el("tr", { "data-buscar": normal(`${p.nombre} ${p.cliente || ""}`) },
+  $("#tabla-proyectos").replaceChildren(...proyectos.map((p) => el("tr", { "data-buscar": normal(`${p.nombre} ${p.cliente || ""} ${p.admin ? "administrativo" : "obra"}`) },
     el("td", {}, p.nombre), el("td", {}, p.cliente || ""),
+    el("td", {}, el("button", { type: "button", class: `btn peq ${p.admin ? "prim" : ""}`, onclick: () => intentar(async () => {
+      await updateDoc(doc(db, "proyectos", p.id), { admin: !p.admin }); await cargarProyectos();
+    }) }, p.admin ? "Administrativo" : "Obra")),
     el("td", {}, p.ubicacion ? [el("a", { href: mapa(p.ubicacion.lat, p.ubicacion.lng), target: "_blank" }, p.ubicacion.direccion || "Ver en el mapa"), " ",
       el("button", { type: "button", class: "btn peq", onclick: () => editarDireccionProyecto(p) }, "Cambiar")]
       : el("button", { type: "button", class: "btn peq", onclick: () => editarDireccionProyecto(p) }, "Cargar dirección")),
@@ -594,7 +597,7 @@ $("#form-proyecto").addEventListener("submit", (ev) => {
   intentar(async () => {
     const nombre = $("#p-nombre").value.trim();
     if (!nombre) return;
-    await addDoc(collection(db, "proyectos"), { nombre, cliente: $("#p-cliente").value.trim(), activo: true });
+    await addDoc(collection(db, "proyectos"), { nombre, cliente: $("#p-cliente").value.trim(), activo: true, admin: $("#p-admin").checked });
     ev.target.reset(); await cargarProyectos(); aviso("Proyecto agregado.", "ok");
   });
 });
