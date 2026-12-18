@@ -1,10 +1,9 @@
 /* ============================================================================
    FUENTE LEGIBLE del app principal (app.js).
-   Esta es la fuente editable. Para generar la versión que se sube:
+   Para generar la versión que se sube:
        npx esbuild app-src/app.js --minify --outfile=app.js
-   Incluye Firebase y xlsx ya empaquetados: por eso solo se MINIFICA
-   (no se vuelve a "bundlear"). Editá acá y recompilá.
-   La función de "Almuerzo compartido" está marcada con ese título en el código.
+   Incluye Firebase y xlsx ya empaquetados: solo se MINIFICA (no se re-bundlea).
+   La función "Almuerzo compartido" está marcada con ese título en el código.
    ============================================================================ */
 var CC = () => {};
 var _C = function (r) {
@@ -24987,8 +24986,9 @@ async function em(r) {
         valor: "yo",
         texto: "Yo"
       }])).valor;else {
-        v.companeros = await elegirCompaneros();
-        v.con = v.companeros.map(c => c.nombre).join(", ");
+        let elegidosComp = await elegirCompaneros();
+        v.companeros = elegidosComp.companeros;
+        v.con = elegidosComp.nombres;
         let X = [{
           valor: "yo",
           texto: v.con ? "Yo, solo lo m\xEDo" : "Yo"
@@ -25339,23 +25339,33 @@ function elegirCompaneros() {
     sel("#dialogo-libre").hidden = !0;
     sel("#dialogo-vacio").hidden = directorio.length > 0;
     let elegidos = new Set(),
-      ok = crear("button", { type: "button", class: "marcar principal", onclick: () => { d.close(); listo(directorio.filter(c => elegidos.has(c.uid))); } }, "Com\xED solo"),
+      extra = crear("input", { type: "text", class: "comp-extra", placeholder: "\xBFAlguien que no usa la app? Escrib\xED los nombres", autocomplete: "off" }),
+      cerrar = () => {
+        let sel2 = directorio.filter(c => elegidos.has(c.uid)),
+          txt = extra.value.trim(),
+          nombres = [...sel2.map(c => c.nombre), ...(txt ? [txt] : [])].join(", ");
+        d.close();
+        listo({ companeros: sel2, nombres });
+      },
+      ok = crear("button", { type: "button", class: "marcar principal", onclick: cerrar }, "Com\xED solo"),
+      refrescar = () => { ok.textContent = elegidos.size || extra.value.trim() ? "Listo" : "Com\xED solo"; },
       botones = directorio.map(c => {
         let b = crear("button", { type: "button", class: "opcion comp-op", "data-nombre": c.nombre.toLowerCase() },
           crear("span", { class: "comp-nom" }, c.nombre), crear("span", { class: "comp-tic" }));
         b.addEventListener("click", () => {
           elegidos.has(c.uid) ? elegidos.delete(c.uid) : elegidos.add(c.uid);
           b.classList.toggle("on", elegidos.has(c.uid));
-          ok.textContent = elegidos.size ? `Listo \xB7 ${elegidos.size} seleccionado${elegidos.size > 1 ? "s" : ""}` : "Com\xED solo";
+          refrescar();
         });
         return b;
       });
-    sel("#dialogo-opciones").replaceChildren(...botones, ok);
+    extra.addEventListener("input", refrescar);
+    sel("#dialogo-opciones").replaceChildren(...botones, extra, ok);
     buscar.oninput = ev => {
       let q = ev.target.value.trim().toLowerCase();
       botones.forEach(b => b.hidden = !!q && !b.dataset.nombre.includes(q));
     };
-    sel("#dialogo-cancelar").onclick = () => { d.close(); listo([]); };
+    sel("#dialogo-cancelar").onclick = () => { d.close(); listo({ companeros: [], nombres: "" }); };
     d.showModal();
   });
 }
