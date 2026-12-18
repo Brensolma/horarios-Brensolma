@@ -266,3 +266,25 @@ main{padding:18px 16px}
 #dlg-dias .link{flex:none}
 #dlg-dias{overflow:hidden}
 #dlg-dias .nota{margin:0 0 10px}
+
+/* --- Almuerzo compartido --- */
+.comp-op{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.comp-op .comp-nom{font-weight:500}
+.comp-op .comp-tic{width:24px;height:24px;border-radius:50%;border:2px solid var(--borde);flex:none;display:grid;place-items:center;transition:background .12s}
+.comp-op.on{border-color:var(--verde);background:var(--verde-suave)}
+.comp-op.on .comp-tic{background:var(--verde);border-color:var(--verde)}
+.comp-op.on .comp-tic::after{content:"✓";color:#fff;font-size:14px;font-weight:700;line-height:1}
+.pend-card{border:1.5px solid var(--verde-marca);position:relative}
+.pend-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:var(--radio) 0 0 var(--radio);background:#e0a100}
+.pend-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pend-info b{font-size:15px;font-weight:650}
+.pend-info small{display:block;color:var(--suave);font-size:12.5px;margin-top:2px}
+.pend-tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;color:#b4860c;background:#fbf0d5;padding:4px 9px;border-radius:999px}
+:root[data-tema=oscuro] .pend-tag{background:#3a330f;color:#e8c249}
+.pend-btns{display:flex;gap:8px;margin-top:11px}
+.pend-btns button{flex:1;padding:10px;border-radius:10px;font-size:14.5px;font-weight:650;cursor:pointer}
+.pend-si{background:var(--verde);color:#fff;border:0}
+.pend-no{background:var(--carta);color:var(--rojo);border:1px solid #e3b7b1}
+:root[data-tema=oscuro] .pend-no{border-color:#5a2b24}
+[data-ir="pantalla-viaticos"]{position:relative}
+.comp-badge{position:absolute;top:2px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--rojo);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
