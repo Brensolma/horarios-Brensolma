@@ -24908,9 +24908,10 @@ async function em(r) {
     n = {};
   try {
     if (r) {
-      t = await cm(r), e("Leyendo el comprobante\u2026 (la primera vez del d\xEDa puede tardar hasta un minuto)");
+      let esPdf = r.type === "application/pdf" || /\.pdf$/i.test(r.name || "");
+      t = esPdf ? r : await cm(r), e("Leyendo el comprobante\u2026 (la primera vez del d\xEDa puede tardar hasta un minuto)");
       let v = new FormData();
-      for (v.append("foto", t, "foto.jpg");;) try {
+      for (v.append("foto", t, esPdf ? "recibo.pdf" : "foto.jpg");;) try {
         n = await api("/leer", v), se.$("#aviso").hidden = !0;
         break;
       } catch (M) {
@@ -25299,7 +25300,7 @@ async function SubeMano() {
 }
 async function lm(r, e) {
   let t = new FormData();
-  t.append("gasto_id", r), e && t.append("foto", e, "foto.jpg");
+  t.append("gasto_id", r), e && t.append("foto", e, e.type === "application/pdf" || /\.pdf$/i.test(e.name || "") ? "recibo.pdf" : "foto.jpg");
   try {
     await api("/archivar", t), se.aviso("Planilla actualizada en Dropbox.", "ok");
   } catch (n) {
@@ -25627,13 +25628,20 @@ function aI(r) {
     It = Xi(It, -7), nm();
   }), e("#v-siguiente").addEventListener("click", () => {
     It = Xi(It, 7), nm();
-  }), e("#v-foto").addEventListener("change", t => {
+  }), e("#v-cargar").addEventListener("click", () => {
+    e("#dlg-gasto").showModal(), document.activeElement?.blur?.();
+  }), e("#gasto-cancelar").addEventListener("click", () => e("#dlg-gasto").close()), e("#v-foto").addEventListener("change", t => {
     let n = t.target.files[0];
-    t.target.value = "", n && em(n);
+    t.target.value = "", e("#dlg-gasto").close(), n && em(n);
   }), e("#v-galeria").addEventListener("change", t => {
     let n = t.target.files[0];
-    t.target.value = "", n && em(n);
-  }), e("#v-sin-foto").addEventListener("click", () => em(null)), e("#v-sube").addEventListener("click", () => {
+    t.target.value = "", e("#dlg-gasto").close(), n && em(n);
+  }), e("#v-pdf").addEventListener("change", t => {
+    let n = t.target.files[0];
+    t.target.value = "", e("#dlg-gasto").close(), n && em(n);
+  }), e("#v-sin-foto").addEventListener("click", () => {
+    e("#dlg-gasto").close(), em(null);
+  }), e("#v-sube").addEventListener("click", () => {
     e("#dlg-sube").showModal(), document.activeElement?.blur?.();
   }), e("#sube-cancelar").addEventListener("click", () => e("#dlg-sube").close()), e("#v-sube-pdf").addEventListener("change", t => {
     let n = [...t.target.files];

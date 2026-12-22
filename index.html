@@ -78,13 +78,7 @@
       <div class="v-chips"><span>Almuerzos <b id="v-alm"></b></span><span>Otros <b id="v-otr"></b></span></div>
       <small id="v-fotos" class="v-fotos"></small>
     </div>
-    <div class="v-botones">
-      <label class="v-accion principal"><span class="ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></span>Sacar foto
-        <input id="v-foto" type="file" accept="image/*" capture="environment" hidden></label>
-      <label class="v-accion"><span class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 4 3.5 3-2.5 4 3.5"/></svg></span>Galería
-        <input id="v-galeria" type="file" accept="image/*" hidden></label>
-      <button id="v-sin-foto" type="button" class="v-accion"><span class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span>Sin foto</button>
-    </div>
+    <button id="v-cargar" type="button" class="marcar principal v-cargar-btn"><span class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></span><span>Cargar gasto</span></button>
     <button id="v-sube" type="button" class="marcar secundario v-sube-btn" hidden><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 14h4M3 10h18"/></svg></span><span>SUBE</span></button>
     <ol id="v-lista" class="v-lista"></ol>
     <button id="v-planilla" type="button" class="marcar secundario">Descargar planilla de la semana</button>
@@ -147,6 +141,22 @@
   </form>
 </dialog>
 
+<dialog id="dlg-gasto">
+  <form method="dialog">
+    <h2>¿Cómo cargás el gasto?</h2>
+    <p class="nota">Sacale foto al comprobante, elegílo de la galería, subí un PDF, o cargalo a mano.</p>
+    <div class="sube-op">
+      <label><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></span><span><b>Sacar foto</b><small>Con la cámara del celular</small></span>
+        <input id="v-foto" type="file" accept="image/*" capture="environment" hidden></label>
+      <label><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 4 3.5 3-2.5 4 3.5"/></svg></span><span><b>Elegir de la galería</b><small>Una foto que ya tenés</small></span>
+        <input id="v-galeria" type="file" accept="image/*" hidden></label>
+      <label><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span><b>Cargar un PDF</b><small>Recibos de Uber u otros comprobantes en PDF</small></span>
+        <input id="v-pdf" type="file" accept="application/pdf,.pdf" hidden></label>
+      <button id="v-sin-foto" type="button"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><span><b>Cargar sin foto</b><small>Después entregás el comprobante en papel</small></span></button>
+    </div>
+    <button id="gasto-cancelar" type="button" class="link">Cancelar</button>
+  </form>
+</dialog>
 <dialog id="dlg-sube">
   <form method="dialog">
     <h2>¿Cómo cargás la SUBE?</h2>

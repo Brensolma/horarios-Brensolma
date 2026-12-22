@@ -289,3 +289,4 @@ main{padding:18px 16px}
 [data-ir="pantalla-viaticos"]{position:relative}
 .comp-badge{position:absolute;top:2px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--rojo);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
 .comp-extra{width:100%;margin:8px 0 2px;padding:12px;font-size:16px;border:1px solid var(--borde);border-radius:12px;background:var(--carta);color:var(--texto)}
+.v-cargar-btn{width:100%;justify-content:center;margin-bottom:6px}
